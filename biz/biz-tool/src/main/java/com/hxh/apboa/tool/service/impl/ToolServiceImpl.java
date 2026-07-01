@@ -5,12 +5,12 @@ import com.baomidou.mybatisplus.core.toolkit.IdWorker;
 import com.hxh.apboa.common.cluster.core.MessagePublisher;
 import com.hxh.apboa.common.consts.RedisChannelTopic;
 import com.hxh.apboa.common.consts.TableConst;
-import com.hxh.apboa.common.entity.AgentDefinition;
 import com.hxh.apboa.common.entity.AgentTool;
 import com.hxh.apboa.common.entity.SkillTool;
 import com.hxh.apboa.common.entity.ToolConfig;
 import com.hxh.apboa.common.enums.ScopeType;
 import com.hxh.apboa.common.enums.ToolType;
+import com.hxh.apboa.common.util.AgentLookupHelper;
 import com.hxh.apboa.common.util.JsonUtils;
 import com.hxh.apboa.common.util.TenantUtils;
 import com.hxh.apboa.common.wrapper.ToolInfoWrapper;
@@ -230,25 +230,12 @@ public class ToolServiceImpl extends ServiceImpl<ToolMapper, ToolConfig> impleme
 
     @Override
     public List<Object> usedWithAgent(List<Long> ids) {
-        List<Object> names = new ArrayList<>();
-        getAgentDefinitions(agentToolService.getAgentIds(ids)).forEach(agentDefinition -> {
-            names.add(agentDefinition.getName());
-        });
-
-        return names;
+        return AgentLookupHelper.usedWithAgent(jdbcTemplate, "id", agentToolService.getAgentIds(ids));
     }
 
     @Override
     public List<String> listCategories() {
-        return this.lambdaQuery()
-                .select(ToolConfig::getCategory)
-                .isNotNull(ToolConfig::getCategory)
-                .groupBy(ToolConfig::getCategory)
-                .list()
-                .stream()
-                .map(ToolConfig::getCategory)
-                .filter(category -> category != null && !category.isEmpty())
-                .collect(Collectors.toList());
+        return AgentLookupHelper.listCategories(this, ToolConfig::getCategory);
     }
 
     @Override
@@ -271,29 +258,6 @@ public class ToolServiceImpl extends ServiceImpl<ToolMapper, ToolConfig> impleme
     }
 
     private void publishAgentReregister(List<Long> agentIds) {
-        agentIds.forEach(agentId ->
-                messagePublisher.publishAfterCommit(RedisChannelTopic.AGENT_REREGISTER_CHANNEL, String.valueOf(agentId)));
-    }
-
-    private List<AgentDefinition> getAgentDefinitions(List<Long> agentIds) {
-        if (agentIds == null || agentIds.isEmpty()) {
-            return new ArrayList<>();
-        }
-
-        String subSql = agentIds.stream().map(String::valueOf).collect(Collectors.joining(","));
-
-        String sql = String.format("SELECT * FROM %s WHERE id IN (%s)", TableConst.AGENT, subSql);
-        // 添加租户过滤（JdbcTemplate 绕过 MyBatis-Plus 拦截器）
-        if (TenantUtils.getCurrentTenantId() != null) {
-            sql += " AND tenant_id = " + TenantUtils.getCurrentTenantId();
-        }
-        return jdbcTemplate.query(sql, (rs, rowNum) -> {
-            AgentDefinition agent = new AgentDefinition();
-            // 手动映射字段
-            agent.setId(rs.getLong("id"));
-            agent.setName(rs.getString("name"));
-            agent.setDescription(rs.getString("description"));
-            return agent;
-        });
+        AgentLookupHelper.publishAgentReregister(messagePublisher, agentIds);
     }
 }

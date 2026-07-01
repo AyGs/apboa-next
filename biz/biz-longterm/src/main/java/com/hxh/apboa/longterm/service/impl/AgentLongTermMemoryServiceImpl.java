@@ -2,6 +2,7 @@ package com.hxh.apboa.longterm.service.impl;
 
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.hxh.apboa.common.entity.AgentLongTermMemory;
+import com.hxh.apboa.common.util.AgentBindingHelper;
 import com.hxh.apboa.longterm.mapper.AgentLongTermMemoryMapper;
 import com.hxh.apboa.longterm.service.AgentLongTermMemoryService;
 import org.springframework.stereotype.Service;
@@ -15,15 +16,10 @@ import java.util.List;
  **/
 @Service
 public class AgentLongTermMemoryServiceImpl extends ServiceImpl<AgentLongTermMemoryMapper, AgentLongTermMemory> implements AgentLongTermMemoryService {
+
     @Override
     public List<Long> getAgentIds(List<Long> configId) {
-        return lambdaQuery()
-                .in(AgentLongTermMemory::getLongTermMemoryConfigId, configId)
-                .list()
-                .stream()
-                .map(AgentLongTermMemory::getAgentDefinitionId)
-                .distinct()
-                .toList();
+        return AgentBindingHelper.getAgentIds(this, AgentLongTermMemory::getLongTermMemoryConfigId, AgentLongTermMemory::getAgentDefinitionId, configId);
     }
 
     @Override
@@ -41,23 +37,18 @@ public class AgentLongTermMemoryServiceImpl extends ServiceImpl<AgentLongTermMem
             return false;
         }
         save(new AgentLongTermMemory(null, null, agentDefinitionId, configId));
-
         return true;
     }
 
     @Override
     public Boolean deleteAgentLongTermMemory(List<Long> agentIds) {
-        if (agentIds == null || agentIds.isEmpty()) {
-            return true;
-        }
-        return lambdaUpdate().in(AgentLongTermMemory::getAgentDefinitionId, agentIds).remove();
+        return AgentBindingHelper.deleteByAgentIds(this, AgentLongTermMemory::getAgentDefinitionId, agentIds);
     }
 
     @Override
     public Boolean saveAgentLongTermMemory(Long agentDefinitionId, Long configId) {
         deleteAgentLongTermMemory(List.of(agentDefinitionId));
         insertAgentLongTermMemory(agentDefinitionId, configId);
-
         return Boolean.TRUE;
     }
 }

@@ -1,6 +1,7 @@
 package com.hxh.apboa.hook.service.impl;
 
 import com.hxh.apboa.common.entity.AgentHook;
+import com.hxh.apboa.common.util.AgentBindingHelper;
 import com.hxh.apboa.hook.mapper.AgentHookMapper;
 import com.hxh.apboa.hook.service.AgentHookService;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
@@ -15,48 +16,31 @@ import java.util.List;
  */
 @Service
 public class AgentHookServiceImpl extends ServiceImpl<AgentHookMapper, AgentHook> implements AgentHookService {
+
     @Override
     public List<Long> getAgentIds(List<Long> hookIds) {
-        return lambdaQuery()
-                .in(AgentHook::getHookConfigId, hookIds)
-                .list()
-                .stream()
-                .map(AgentHook::getAgentDefinitionId)
-                .distinct()
-                .toList();
+        return AgentBindingHelper.getAgentIds(this, AgentHook::getHookConfigId, AgentHook::getAgentDefinitionId, hookIds);
     }
 
     @Override
     public List<Long> getHookIds(Long agentDefinitionId) {
-        return lambdaQuery()
-                .eq(AgentHook::getAgentDefinitionId, agentDefinitionId)
-                .list()
-                .stream()
-                .map(AgentHook::getHookConfigId)
-                .toList();
+        return AgentBindingHelper.getResourceIds(this, AgentHook::getAgentDefinitionId, AgentHook::getHookConfigId, agentDefinitionId);
     }
 
     @Override
     public Boolean insertAgentHook(Long agentDefinitionId, List<Long> hookIds) {
-        hookIds.forEach(hookId -> {
-            save(new AgentHook(null, null, agentDefinitionId, hookId));
-        });
-        return true;
+        return AgentBindingHelper.insertBindings(this, agentDefinitionId, hookIds,
+                (agentId, hookId) -> new AgentHook(null, null, agentId, hookId));
     }
 
     @Override
     public Boolean deleteAgentHook(List<Long> agentIds) {
-        if (agentIds == null || agentIds.isEmpty()) {
-            return true;
-        }
-        return lambdaUpdate().in(AgentHook::getAgentDefinitionId, agentIds).remove();
+        return AgentBindingHelper.deleteByAgentIds(this, AgentHook::getAgentDefinitionId, agentIds);
     }
 
     @Override
     public Boolean saveAgentHook(Long agentDefinitionId, List<Long> hookIds) {
-        deleteAgentHook(List.of(agentDefinitionId));
-        insertAgentHook(agentDefinitionId, hookIds);
-
-        return Boolean.TRUE;
+        return AgentBindingHelper.replaceBindings(this, AgentHook::getAgentDefinitionId, agentDefinitionId, hookIds,
+                (agentId, hookId) -> new AgentHook(null, null, agentId, hookId));
     }
 }

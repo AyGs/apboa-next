@@ -3,6 +3,7 @@ package com.hxh.apboa.mcp.service.impl;
 import com.hxh.apboa.common.entity.AgentMcpServer;
 import com.hxh.apboa.common.entity.McpTool;
 import com.hxh.apboa.common.enums.McpToolExposureMode;
+import com.hxh.apboa.common.util.AgentBindingHelper;
 import com.hxh.apboa.common.vo.AgentMcpBindingVO;
 import com.hxh.apboa.mcp.mapper.AgentMcpServerMapper;
 import com.hxh.apboa.mcp.service.AgentMcpToolService;
@@ -33,24 +34,12 @@ public class AgentMcpServerServiceImpl extends ServiceImpl<AgentMcpServerMapper,
 
     @Override
     public List<Long> getAgentIds(List<Long> mcpIds) {
-        if (mcpIds == null || mcpIds.isEmpty()) {
-            return List.of();
-        }
-        return lambdaQuery()
-                .in(AgentMcpServer::getMcpServerId, mcpIds)
-                .list()
-                .stream()
-                .map(AgentMcpServer::getAgentDefinitionId)
-                .distinct()
-                .toList();
+        return AgentBindingHelper.getAgentIds(this, AgentMcpServer::getMcpServerId, AgentMcpServer::getAgentDefinitionId, mcpIds);
     }
 
     @Override
     public List<Long> getMcpIds(Long agentDefinitionId) {
-        return listByAgentDefinitionId(agentDefinitionId)
-                .stream()
-                .map(AgentMcpServer::getMcpServerId)
-                .toList();
+        return AgentBindingHelper.getResourceIds(this, AgentMcpServer::getAgentDefinitionId, AgentMcpServer::getMcpServerId, agentDefinitionId);
     }
 
     @Override

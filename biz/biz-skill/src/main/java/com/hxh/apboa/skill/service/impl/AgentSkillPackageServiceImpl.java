@@ -1,6 +1,7 @@
 package com.hxh.apboa.skill.service.impl;
 
 import com.hxh.apboa.common.entity.AgentSkillPackage;
+import com.hxh.apboa.common.util.AgentBindingHelper;
 import com.hxh.apboa.skill.mapper.AgentSkillPackageMapper;
 import com.hxh.apboa.skill.service.AgentSkillPackageService;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
@@ -15,49 +16,31 @@ import java.util.List;
  */
 @Service
 public class AgentSkillPackageServiceImpl extends ServiceImpl<AgentSkillPackageMapper, AgentSkillPackage> implements AgentSkillPackageService {
+
     @Override
     public List<Long> getAgentIds(List<Long> skillIds) {
-        return lambdaQuery()
-                .in(AgentSkillPackage::getSkillPackageId, skillIds)
-                .list()
-                .stream()
-                .map(AgentSkillPackage::getAgentDefinitionId)
-                .distinct()
-                .toList();
+        return AgentBindingHelper.getAgentIds(this, AgentSkillPackage::getSkillPackageId, AgentSkillPackage::getAgentDefinitionId, skillIds);
     }
 
     @Override
     public List<Long> getSkillPackageIds(Long agentDefinitionId) {
-        return lambdaQuery()
-                .eq(AgentSkillPackage::getAgentDefinitionId, agentDefinitionId)
-                .list()
-                .stream()
-                .map(AgentSkillPackage::getSkillPackageId)
-                .toList();
+        return AgentBindingHelper.getResourceIds(this, AgentSkillPackage::getAgentDefinitionId, AgentSkillPackage::getSkillPackageId, agentDefinitionId);
     }
 
     @Override
     public Boolean insertAgentSkillPackage(Long agentDefinitionId, List<Long> skillPackageIds) {
-        skillPackageIds.forEach(skillPackageId -> {
-            save(new AgentSkillPackage(null, null, agentDefinitionId, skillPackageId));
-        });
-
-        return true;
+        return AgentBindingHelper.insertBindings(this, agentDefinitionId, skillPackageIds,
+                (agentId, skillPackageId) -> new AgentSkillPackage(null, null, agentId, skillPackageId));
     }
 
     @Override
     public Boolean deleteAgentSkillPackage(List<Long> agentIds) {
-        if (agentIds == null || agentIds.isEmpty()) {
-            return true;
-        }
-        return lambdaUpdate().in(AgentSkillPackage::getAgentDefinitionId, agentIds).remove();
+        return AgentBindingHelper.deleteByAgentIds(this, AgentSkillPackage::getAgentDefinitionId, agentIds);
     }
 
     @Override
     public Boolean saveAgentSkillPackage(Long agentDefinitionId, List<Long> skillPackageIds) {
-        deleteAgentSkillPackage(List.of(agentDefinitionId));
-        insertAgentSkillPackage(agentDefinitionId, skillPackageIds);
-
-        return Boolean.TRUE;
+        return AgentBindingHelper.replaceBindings(this, AgentSkillPackage::getAgentDefinitionId, agentDefinitionId, skillPackageIds,
+                (agentId, skillPackageId) -> new AgentSkillPackage(null, null, agentId, skillPackageId));
     }
 }

@@ -2,12 +2,9 @@ package com.hxh.apboa.knowledge.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.hxh.apboa.common.cluster.core.MessagePublisher;
-import com.hxh.apboa.common.consts.RedisChannelTopic;
-import com.hxh.apboa.common.consts.TableConst;
-import com.hxh.apboa.common.entity.AgentDefinition;
-import com.hxh.apboa.common.util.TenantUtils;
 import com.hxh.apboa.common.entity.AgentKnowledgeBase;
 import com.hxh.apboa.common.entity.KnowledgeBaseConfig;
+import com.hxh.apboa.common.util.AgentLookupHelper;
 import com.hxh.apboa.knowledge.mapper.KnowledgeBaseConfigMapper;
 import com.hxh.apboa.knowledge.service.KnowledgeBaseConfigService;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
@@ -34,12 +31,7 @@ public class KnowledgeBaseConfigServiceImpl extends ServiceImpl<KnowledgeBaseCon
 
     @Override
     public List<Object> usedWithAgent(List<Long> ids) {
-        List<Object> names = new ArrayList<>();
-        getAgentDefinitions(agentKnowledgeBaseService.getAgentIds(ids)).forEach(agentDefinition -> {
-            names.add(agentDefinition.getName());
-        });
-
-        return names;
+        return AgentLookupHelper.usedWithAgent(jdbcTemplate, "id", agentKnowledgeBaseService.getAgentIds(ids));
     }
 
     @Override
@@ -77,29 +69,6 @@ public class KnowledgeBaseConfigServiceImpl extends ServiceImpl<KnowledgeBaseCon
     }
 
     private void publishAgentReregister(List<Long> agentIds) {
-        agentIds.forEach(agentId ->
-                messagePublisher.publishAfterCommit(RedisChannelTopic.AGENT_REREGISTER_CHANNEL, String.valueOf(agentId)));
-    }
-
-    private List<AgentDefinition> getAgentDefinitions(List<Long> agentIds) {
-        if (agentIds == null || agentIds.isEmpty()) {
-            return new ArrayList<>();
-        }
-
-        String subSql = agentIds.stream().map(String::valueOf).collect(Collectors.joining(","));
-
-        String sql = String.format("SELECT * FROM %s WHERE id IN (%s)", TableConst.AGENT, subSql);
-        // 添加租户过滤（JdbcTemplate 绕过 MyBatis-Plus 拦截器）
-        if (TenantUtils.getCurrentTenantId() != null) {
-            sql += " AND tenant_id = " + TenantUtils.getCurrentTenantId();
-        }
-        return jdbcTemplate.query(sql, (rs, rowNum) -> {
-            AgentDefinition agent = new AgentDefinition();
-            // 手动映射字段
-            agent.setId(rs.getLong("id"));
-            agent.setName(rs.getString("name"));
-            agent.setDescription(rs.getString("description"));
-            return agent;
-        });
+        AgentLookupHelper.publishAgentReregister(messagePublisher, agentIds);
     }
 }
