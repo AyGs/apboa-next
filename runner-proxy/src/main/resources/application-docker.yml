@@ -26,6 +26,6 @@ logging:
 # 心跳上报配置
 heartbeat:
   enabled: true
-  console-url: http://${CONSOLE_HOST:apboa-console}:3060
+  console-url: http://${CONSOLE_HOST:apboa-console}:23060
   service-type: PROXY
   port: ${server.port}

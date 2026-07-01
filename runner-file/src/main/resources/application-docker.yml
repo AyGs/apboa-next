@@ -42,13 +42,13 @@ logging:
 
 # 技能文件同步服务配置
 skill-sync:
-  console-url: http://${CONSOLE_HOST:apboa-console}:3060
+  console-url: http://${CONSOLE_HOST:apboa-console}:23060
   download-timeout-seconds: 120
   local-base-dir: .apboa
 
 # 心跳上报配置
 heartbeat:
   enabled: true
-  console-url: http://${CONSOLE_HOST:apboa-console}:3060
+  console-url: http://${CONSOLE_HOST:apboa-console}:23060
   service-type: FILE
   port: ${server.port}
