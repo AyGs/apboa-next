@@ -55,14 +55,24 @@ public class PgVectorDataSourceConfig {
             Class.forName(driverClassName);
 
             String dbName = extractDatabaseName(url);
+            // Validate database name to prevent SQL injection (only allow alphanumeric, underscore, hyphen)
+            if (!dbName.matches("[a-zA-Z0-9_\\-]+")) {
+                log.warn("PgVector数据库名称包含非法字符, 跳过自动创建: {}", dbName);
+                return;
+            }
             String baseUrl = url.replace("/" + dbName, "/postgres");
 
             try (Connection conn = DriverManager.getConnection(baseUrl, username, password);
-                 Statement stmt = conn.createStatement()) {
-                String checkSql = "SELECT 1 FROM pg_database WHERE datname = '" + dbName + "'";
-                var rs = stmt.executeQuery(checkSql);
+                 java.sql.PreparedStatement checkStmt = conn.prepareStatement(
+                         "SELECT 1 FROM pg_database WHERE datname = ?")) {
+                checkStmt.setString(1, dbName);
+                var rs = checkStmt.executeQuery();
                 if (!rs.next()) {
-                    stmt.executeUpdate("CREATE DATABASE \"" + dbName + "\"");
+                    // CREATE DATABASE does not support parameterized names in PostgreSQL;
+                    // the name is validated above to contain only safe characters.
+                    try (Statement stmt = conn.createStatement()) {
+                        stmt.executeUpdate("CREATE DATABASE \"" + dbName + "\"");
+                    }
                     log.info("自动创建PgVector数据库: {}", dbName);
                 }
             }

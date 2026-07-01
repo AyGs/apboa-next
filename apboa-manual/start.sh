@@ -40,20 +40,21 @@ export MYSQL_HOST="192.168.0.35"
 export MYSQL_PORT="3306"
 export MYSQL_DATABASE="apboa_next"
 export MYSQL_USER="yice"
-export MYSQL_PASSWORD="Yice@2021"
+export MYSQL_PASSWORD="CHANGE_ME"
 
 export REDIS_HOST="192.168.0.36"
 export REDIS_PORT="16379"
-export REDIS_PASSWORD="Yice@2021"
+export REDIS_PASSWORD="CHANGE_ME"
 export REDIS_DATABASE="7"
 
 export PGVECTOR_HOST="192.168.0.36"
 export PGVECTOR_PORT="25432"
 export PGVECTOR_DATABASE="apboa_vector"
 export PGVECTOR_USER="postgres"
-export PGVECTOR_PASSWORD="Yice@2021"
+export PGVECTOR_PASSWORD="CHANGE_ME"
 
-export JWT_SECRET="ZJr8c2xF0y5b7yM+1H9v9cGZq6nZ5e0k5r3Cw7H8vJQ="
+# IMPORTANT: Generate a unique secret! Example: openssl rand -base64 32
+export JWT_SECRET="CHANGE_ME_GENERATE_WITH_openssl_rand_base64_32"
 
 # 各模块互相访问用本机 IP（直接跑在宿主机上）
 export CONSOLE_HOST="127.0.0.1"

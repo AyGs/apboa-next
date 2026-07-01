@@ -36,6 +36,12 @@ init_env() {
   if [ -f "$ENV_FILE" ]; then
     cp "$ENV_FILE" .env
   fi
+  # Auto-generate JWT_SECRET if it contains the placeholder value
+  if grep -q "CHANGE_ME" .env 2>/dev/null; then
+    JWT_GENERATED=$(openssl rand -base64 32 2>/dev/null || head -c 32 /dev/urandom | base64)
+    sed -i "s|JWT_SECRET=CHANGE_ME_GENERATE_WITH_openssl_rand_base64_32|JWT_SECRET=${JWT_GENERATED}|g" .env
+    echo ">> 已自动生成 JWT_SECRET"
+  fi
 }
 
 # ==================== 操作函数 ====================

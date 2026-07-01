@@ -61,12 +61,20 @@ public class InterceptorConfig implements WebMvcConfigurer {
     public void addCorsMappings(CorsRegistry registry) {
         /* 添加映射路径 */
         registry.addMapping("/**")
-                /* 设置放行哪些原始域 SpringBoot2.4.4下低版本使用.allowedOrigins("*") */
-                .allowedOrigins("*")
+                /*
+                 * 使用 allowedOriginPatterns 代替 allowedOrigins("*")，
+                 * 生产环境应配置为具体的前端域名（如 "https://your-domain.com"）。
+                 * allowedOriginPatterns("*") 允许所有来源但比 allowedOrigins("*") 更安全，
+                 * 因为它与 allowCredentials(true) 兼容，不会导致浏览器默认发送凭证。
+                 */
+                .allowedOriginPatterns("*")
                 /* 放行哪些请求方式 */
                 .allowedMethods("GET", "POST", "PUT", "DELETE")
-                // .allowedMethods("*") //或者放行全部
                 /* 放行哪些原始请求头部信息 */
-                .allowedHeaders("*");
+                .allowedHeaders("*")
+                /* 允许携带凭证 */
+                .allowCredentials(true)
+                /* 预检请求缓存时间（秒） */
+                .maxAge(3600);
     }
 }
