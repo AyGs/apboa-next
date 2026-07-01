@@ -5,10 +5,9 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.hxh.apboa.common.cluster.core.MessagePublisher;
 import com.hxh.apboa.common.consts.RedisChannelTopic;
 import com.hxh.apboa.common.consts.TableConst;
-import com.hxh.apboa.common.entity.AgentDefinition;
 import com.hxh.apboa.common.entity.AgentSkillPackage;
 import com.hxh.apboa.common.entity.SkillPackage;
-import com.hxh.apboa.common.util.TenantUtils;
+import com.hxh.apboa.common.util.AgentLookupHelper;
 import com.hxh.apboa.common.vo.SkillPackageVO;
 import com.hxh.apboa.skill.mapper.SkillPackageMapper;
 import com.hxh.apboa.skill.service.AgentSkillPackageService;
@@ -41,25 +40,12 @@ public class SkillPackageServiceImpl extends ServiceImpl<SkillPackageMapper, Ski
 
     @Override
     public List<Object> usedWithAgent(List<Long> ids) {
-        List<Object> names = new ArrayList<>();
-        getAgentDefinitions(agentSkillPackageService.getAgentIds(ids)).forEach(agentDefinition -> {
-            names.add(agentDefinition.getName());
-        });
-
-        return names;
+        return AgentLookupHelper.usedWithAgent(jdbcTemplate, "id", agentSkillPackageService.getAgentIds(ids));
     }
 
     @Override
     public List<String> listCategories() {
-        return this.lambdaQuery()
-                .select(SkillPackage::getCategory)
-                .isNotNull(SkillPackage::getCategory)
-                .groupBy(SkillPackage::getCategory)
-                .list()
-                .stream()
-                .map(SkillPackage::getCategory)
-                .filter(category -> category != null && !category.isEmpty())
-                .collect(Collectors.toList());
+        return AgentLookupHelper.listCategories(this, SkillPackage::getCategory);
     }
 
     @Override
@@ -109,8 +95,7 @@ public class SkillPackageServiceImpl extends ServiceImpl<SkillPackageMapper, Ski
     }
 
     private void publishAgentReregister(List<Long> agentIds) {
-        agentIds.forEach(agentId ->
-                messagePublisher.publishAfterCommit(RedisChannelTopic.AGENT_REREGISTER_CHANNEL, String.valueOf(agentId)));
+        AgentLookupHelper.publishAgentReregister(messagePublisher, agentIds);
     }
 
     /**
@@ -145,25 +130,4 @@ public class SkillPackageServiceImpl extends ServiceImpl<SkillPackageMapper, Ski
         return codes.isEmpty() ? null : codes.get(0);
     }
 
-    private List<AgentDefinition> getAgentDefinitions(List<Long> agentIds) {
-        if (agentIds == null || agentIds.isEmpty()) {
-            return new ArrayList<>();
-        }
-
-        String subSql = agentIds.stream().map(String::valueOf).collect(Collectors.joining(","));
-
-        String sql = String.format("SELECT * FROM %s WHERE id IN (%s)", TableConst.AGENT, subSql);
-        // 添加租户过滤（JdbcTemplate 绕过 MyBatis-Plus 拦截器）
-        if (TenantUtils.getCurrentTenantId() != null) {
-            sql += " AND tenant_id = " + TenantUtils.getCurrentTenantId();
-        }
-        return jdbcTemplate.query(sql, (rs, rowNum) -> {
-            AgentDefinition agent = new AgentDefinition();
-            // 手动映射字段
-            agent.setId(rs.getLong("id"));
-            agent.setName(rs.getString("name"));
-            agent.setDescription(rs.getString("description"));
-            return agent;
-        });
-    }
 }

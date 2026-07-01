@@ -1,10 +1,10 @@
 package com.hxh.apboa.knowledge.service.impl;
 
 import com.hxh.apboa.common.entity.AgentKnowledgeBase;
+import com.hxh.apboa.common.util.AgentBindingHelper;
 import com.hxh.apboa.knowledge.mapper.AgentKnowledgeBaseMapper;
 import com.hxh.apboa.knowledge.service.AgentKnowledgeBaseService;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
-import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -15,51 +15,32 @@ import java.util.List;
  * @author huxuehao
  */
 @Service
-@RequiredArgsConstructor
 public class AgentKnowledgeBaseServiceImpl extends ServiceImpl<AgentKnowledgeBaseMapper, AgentKnowledgeBase> implements AgentKnowledgeBaseService {
+
     @Override
     public List<Long> getAgentIds(List<Long> knowledgeIds) {
-        return lambdaQuery()
-                .in(AgentKnowledgeBase::getKnowledgeBaseConfigId, knowledgeIds)
-                .list()
-                .stream()
-                .map(AgentKnowledgeBase::getAgentDefinitionId)
-                .distinct()
-                .toList();
+        return AgentBindingHelper.getAgentIds(this, AgentKnowledgeBase::getKnowledgeBaseConfigId, AgentKnowledgeBase::getAgentDefinitionId, knowledgeIds);
     }
 
     @Override
     public List<Long> getKnowledgeIds(Long agentDefinitionId) {
-        return lambdaQuery()
-                .eq(AgentKnowledgeBase::getAgentDefinitionId, agentDefinitionId)
-                .list()
-                .stream()
-                .map(AgentKnowledgeBase::getKnowledgeBaseConfigId)
-                .toList();
+        return AgentBindingHelper.getResourceIds(this, AgentKnowledgeBase::getAgentDefinitionId, AgentKnowledgeBase::getKnowledgeBaseConfigId, agentDefinitionId);
     }
 
     @Override
     public Boolean insertAgentKnowledge(Long agentDefinitionId, List<Long> knowledgeIds) {
-        knowledgeIds.forEach(knowledgeId -> {
-            save(new AgentKnowledgeBase(null, null, agentDefinitionId, knowledgeId));
-        });
-
-        return true;
+        return AgentBindingHelper.insertBindings(this, agentDefinitionId, knowledgeIds,
+                (agentId, knowledgeId) -> new AgentKnowledgeBase(null, null, agentId, knowledgeId));
     }
 
     @Override
     public Boolean deleteAgentKnowledge(List<Long> agentIds) {
-        if (agentIds == null || agentIds.isEmpty()) {
-            return true;
-        }
-        return lambdaUpdate().in(AgentKnowledgeBase::getAgentDefinitionId, agentIds).remove();
+        return AgentBindingHelper.deleteByAgentIds(this, AgentKnowledgeBase::getAgentDefinitionId, agentIds);
     }
 
     @Override
     public Boolean saveAgentKnowledge(Long agentDefinitionId, List<Long> knowledgeIds) {
-        deleteAgentKnowledge(List.of(agentDefinitionId));
-        insertAgentKnowledge(agentDefinitionId, knowledgeIds);
-
-        return Boolean.TRUE;
+        return AgentBindingHelper.replaceBindings(this, AgentKnowledgeBase::getAgentDefinitionId, agentDefinitionId, knowledgeIds,
+                (agentId, knowledgeId) -> new AgentKnowledgeBase(null, null, agentId, knowledgeId));
     }
 }
