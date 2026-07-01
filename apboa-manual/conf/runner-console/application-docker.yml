@@ -39,7 +39,7 @@ spring:
       min-evictable-idle-time-millis: 300000
 
 jwt:
-  secret: ${JWT_SECRET:ZJr8c2xF0y5b7yM+1H9v9cGZq6nZ5e0k5r3Cw7H8vJQ=}
+  secret: ${JWT_SECRET}
 
 # WebSocket 配置
 websocket:

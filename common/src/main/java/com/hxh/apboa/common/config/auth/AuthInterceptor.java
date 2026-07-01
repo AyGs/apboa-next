@@ -338,7 +338,13 @@ public class AuthInterceptor implements HandlerInterceptor {
         response.setContentType("application/json;charset=UTF-8");
 
         try {
-            String errorJson = String.format("{\"code\": %d, \"msg\": \"%s\"}", code, message);
+            String safeMessage = message == null ? "" : message
+                    .replace("\\", "\\\\")
+                    .replace("\"", "\\\"")
+                    .replace("\n", "\\n")
+                    .replace("\r", "\\r")
+                    .replace("\t", "\\t");
+            String errorJson = String.format("{\"code\": %d, \"msg\": \"%s\"}", code, safeMessage);
             response.getWriter().write(errorJson);
         } catch (Exception e) {
             log.error("写入错误响应失败", e);

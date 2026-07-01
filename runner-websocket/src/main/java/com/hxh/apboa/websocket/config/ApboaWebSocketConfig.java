@@ -23,8 +23,9 @@ public class ApboaWebSocketConfig implements WebSocketConfigurer {
     @Override
     public void registerWebSocketHandlers(WebSocketHandlerRegistry registry) {
         // 添加握手拦截器进行认证
+        // 生产环境应替换为具体的前端域名列表
         registry.addHandler(apboaWebSocketHandler, "/ws/apboa")
                 .addInterceptors(authInterceptor)
-                .setAllowedOrigins("*");
+                .setAllowedOriginPatterns("*");
     }
 }
