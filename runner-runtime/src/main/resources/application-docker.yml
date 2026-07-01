@@ -4,7 +4,7 @@
 # ============================================================
 
 server:
-  port: 3061
+  port: 23061
 
 agentscope:
   agui:
@@ -52,12 +52,12 @@ jwt:
 # shell-proxy 远程命令执行代理配置
 shell-proxy:
   enabled: ${SHELL_PROXY_ENABLED:true}
-  base-url: http://${PROXY_HOST:apboa-proxy}:${PROXY_PORT:3062}
+  base-url: http://${PROXY_HOST:apboa-proxy}:${PROXY_PORT:23062}
 
 # WebSocket 配置
 websocket:
   enabled: ${WEBSOCKET_ENABLED:true}
-  base-url: http://${WEBSOCKET_HOST:apboa-websocket}:${WEBSOCKET_PORT:3064}
+  base-url: http://${WEBSOCKET_HOST:apboa-websocket}:${WEBSOCKET_PORT:23064}
 
 # RAG 相关配置
 rag:
@@ -69,14 +69,14 @@ rag:
     driver-class-name: org.postgresql.Driver
   milvus:
     host: ${MILVUS_HOST:milvus}
-    port: ${MILVUS_PORT:19530}
+    port: ${MILVUS_PORT:21953}
     username:
     password:
     token:
     database: ${MILVUS_DATABASE:default}
   qdrant:
     host: ${QDRANT_HOST:qdrant}
-    port: ${QDRANT_PORT:6334}
+    port: ${QDRANT_PORT:26334}
     api-key:
     collection-prefix: apboa_rag
   elasticsearch:
@@ -89,7 +89,7 @@ rag:
     socket-timeout: ${ELASTICSEARCH_SOCKET_TIMEOUT:60000}
   weaviate:
     host: ${WEAVIATE_HOST:weaviate}
-    port: ${WEAVIATE_PORT:8080}
+    port: ${WEAVIATE_PORT:28080}
     scheme: ${WEAVIATE_SCHEME:http}
     api-key: ${WEAVIATE_API_KEY:}
     class-prefix: ${WEAVIATE_CLASS_PREFIX:ApboaRag}

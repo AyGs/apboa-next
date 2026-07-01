@@ -27,9 +27,9 @@ do_build() {
   docker compose -f "$COMPOSE_FILE" up -d
   echo ""
   echo "${SERVICE_NAME} 启动完成"
-  echo "  MySQL     : ${MYSQL_PORT:-3306}"
-  echo "  Redis     : ${REDIS_PORT:-6379}"
-  echo "  pgvector  : ${PG_PORT:-5432}"
+  echo "  MySQL     : ${MYSQL_PORT:-23306}"
+  echo "  Redis     : ${REDIS_PORT:-26379}"
+  echo "  pgvector  : ${PG_PORT:-25432}"
 }
 
 do_rebuild() {
@@ -77,7 +77,7 @@ show_help() {
   echo "用法: $0 <操作>"
   echo ""
   echo "${SERVICE_NAME} 管理脚本"
-  echo "服务：MySQL ${MYSQL_PORT:-3306} | Redis ${REDIS_PORT:-6379} | pgvector ${PG_PORT:-5432}"
+  echo "服务：MySQL ${MYSQL_PORT:-23306} | Redis ${REDIS_PORT:-26379} | pgvector ${PG_PORT:-25432}"
   echo ""
   echo "操作："
   echo "  build    拉取镜像并启动所有服务"

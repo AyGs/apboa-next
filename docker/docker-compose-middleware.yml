@@ -15,7 +15,7 @@ services:
       MYSQL_DATABASE: ${MYSQL_DATABASE}
       TZ: Asia/Shanghai
     ports:
-      - "${MYSQL_PORT:-3306}:3306"
+      - "${MYSQL_PORT:-23306}:3306"
     volumes:
       - ${DATA_PATH:-./data}/mysql_data:/var/lib/mysql
       - ../sql/once_db_init/db_init.sql:/docker-entrypoint-initdb.d/db_init.sql:ro
@@ -42,7 +42,7 @@ services:
       TZ: Asia/Shanghai
     command: sh -c "redis-server --requirepass $$REDIS_PASSWORD"
     ports:
-      - "${REDIS_PORT:-6379}:6379"
+      - "${REDIS_PORT:-26379}:6379"
     volumes:
       - ${DATA_PATH:-./data}/redis_data:/data
     healthcheck:
@@ -64,7 +64,7 @@ services:
       POSTGRES_PASSWORD: ${PG_PASSWORD}
       TZ: Asia/Shanghai
     ports:
-      - "${PG_PORT:-5432}:5432"
+      - "${PG_PORT:-25432}:5432"
     volumes:
       - ${DATA_PATH:-./data}/pgvector_data:/var/lib/postgresql/data
     healthcheck:

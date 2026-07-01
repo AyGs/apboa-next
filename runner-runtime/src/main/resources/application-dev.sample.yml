@@ -1,5 +1,5 @@
 server:
-  port: 3061
+  port: 23061
 
 agentscope:
   agui:
@@ -64,14 +64,14 @@ rag:
     driver-class-name: org.postgresql.Driver
   milvus:
     host: 127.0.0.1
-    port: 19530
+    port: 21953
     username: YOUR_USERNAME   # Milvus 用户名，自建部署留空
     password: YOUR_PASSWORD   # Milvus 密码，自建部署留空
     token: YOUR_TOKEN         # Milvus SaaS 认证 token，与用户名/密码二选一
     database: default  # 默认库名
   qdrant:
     host: localhost
-    port: 6334
+    port: 26334
     api-key: YOUR_API_KEY
     collection-prefix: apboa_rag
   elasticsearch:
@@ -84,7 +84,7 @@ rag:
     socket-timeout: 60000
   weaviate:
     host: localhost
-    port: 8080
+    port: 28080
     scheme: http
     api-key: YOUR_API_KEY
     class-prefix: ApboaRag

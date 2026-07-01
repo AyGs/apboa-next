@@ -76,7 +76,7 @@ export default defineConfig(({ mode }) => {
     // 开发服务器配置
     server: {
       // 指定服务器端口
-      port: 3030,
+      port: 23030,
       // 指定开发服务器绑定的主机地址，绑定到0.0.0.0，支持外部设备通过你的机器的 IP 地址访问本地服务器
       host: true,
       // 启动服务器后是否自动打开浏览器
@@ -85,7 +85,7 @@ export default defineConfig(({ mode }) => {
       proxy: {
         '/api/runtime/': {
           ws: true,
-          target: 'http://127.0.0.1:3061',
+          target: 'http://127.0.0.1:23061',
           changeOrigin: true,
           timeout: 0,
           rewrite: (p) => {
@@ -94,7 +94,7 @@ export default defineConfig(({ mode }) => {
         },
         '/api/ws/': {
           ws: true,
-          target: 'http://127.0.0.1:3064',
+          target: 'http://127.0.0.1:23064',
           changeOrigin: true,
           timeout: 0,
           rewrite: (p) => {
@@ -103,7 +103,7 @@ export default defineConfig(({ mode }) => {
         },
         '/api': {
           ws: true,
-          target: 'http://127.0.0.1:3060',
+          target: 'http://127.0.0.1:23060',
           changeOrigin: true,
           timeout: 0,
           rewrite: (p) => {

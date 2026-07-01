@@ -1,5 +1,5 @@
 server:
-  port: 3060
+  port: 23060
 
 spring:
   data:

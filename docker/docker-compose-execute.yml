@@ -45,12 +45,12 @@ services:
       PG_PASSWORD: ${PG_PASSWORD}
       SHELL_PROXY_ENABLED: "true"
       PROXY_HOST: apboa-proxy
-      PROXY_PORT: "3062"
+      PROXY_PORT: "23062"
       CONSOLE_HOST: ${CONSOLE_HOST}
       RUNTIME_JAVA_HEAP_PERCENTAGE: ${RUNTIME_JAVA_HEAP_PERCENTAGE:-75.0}
       WEBSOCKET_ENABLED: ${WEBSOCKET_ENABLED:-true}
       WEBSOCKET_HOST: ${WEBSOCKET_HOST:-apboa-websocket}
-      WEBSOCKET_PORT: ${WEBSOCKET_PORT:-3064}
+      WEBSOCKET_PORT: ${WEBSOCKET_PORT:-23064}
       WORKSPACE_CAPACITY_MB: ${WORKSPACE_CAPACITY_MB:-30}
       # 心跳标识：由 start-execute.sh 自动注入，同一节点的三个服务必须相同
       APBOA_NODE_ID: ${APBOA_NODE_ID}
@@ -61,7 +61,7 @@ services:
       - ${LOG_PATH:-./logs}/runtime:/app/logs
       - ${DATA_PATH:-./data}/.apboa:/app/.apboa
     ports:
-      - "${RUNTIME_PORT:-3061}:3061"
+      - "${RUNTIME_PORT:-23061}:23061"
     networks:
       - apboa_execute
 

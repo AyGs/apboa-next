@@ -4,7 +4,7 @@
 # ============================================================
 
 server:
-  port: 3060
+  port: 23060
 
 spring:
   data:
@@ -44,7 +44,7 @@ jwt:
 # WebSocket 配置
 websocket:
   enabled: ${WEBSOCKET_ENABLED:true}
-  base-url: http://${WEBSOCKET_HOST:apboa-websocket}:${WEBSOCKET_PORT:3064}
+  base-url: http://${WEBSOCKET_HOST:apboa-websocket}:${WEBSOCKET_PORT:23064}
 
 
 mybatis-plus:

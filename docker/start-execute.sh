@@ -47,7 +47,7 @@ do_build() {
   echo ""
   echo "${SERVICE_NAME} 启动完成"
   echo "  NODE_ID: ${APBOA_NODE_ID}"
-  echo "  服务: runtime(:3061) + proxy(:3062) + file"
+  echo "  服务: runtime(:23061) + proxy(:23062) + file"
 }
 
 do_rebuild() {

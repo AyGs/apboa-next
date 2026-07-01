@@ -1,5 +1,5 @@
 server:
-  port: 3064
+  port: 23064
 
 spring:
   profiles:
@@ -27,5 +27,5 @@ logging:
 # WebSocket 心跳上报配置
 heartbeat:
   enabled: true
-  console-url: http://localhost:3060
+  console-url: http://localhost:23060
   interval-seconds: 30

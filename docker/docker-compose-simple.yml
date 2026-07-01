@@ -16,7 +16,7 @@ services:
       MYSQL_DATABASE: ${MYSQL_DATABASE}
       TZ: Asia/Shanghai
     ports:
-      - "${MYSQL_PORT:-3306}:3306"
+      - "${MYSQL_PORT:-23306}:3306"
     volumes:
       - ${DATA_PATH:-./data}/mysql_data:/var/lib/mysql
       - ../sql/once_db_init/db_init.sql:/docker-entrypoint-initdb.d/db_init.sql:ro
@@ -43,7 +43,7 @@ services:
       TZ: Asia/Shanghai
     command: sh -c "redis-server --requirepass $$REDIS_PASSWORD"
     ports:
-      - "${REDIS_PORT:-6379}:6379"
+      - "${REDIS_PORT:-26379}:6379"
     volumes:
       - ${DATA_PATH:-./data}/redis_data:/data
     healthcheck:
@@ -65,7 +65,7 @@ services:
       POSTGRES_PASSWORD: ${PG_PASSWORD}
       TZ: Asia/Shanghai
     ports:
-      - "${PG_PORT:-5432}:5432"
+      - "${PG_PORT:-25432}:5432"
     volumes:
       - ${DATA_PATH:-./data}/pgvector_data:/var/lib/postgresql/data
     healthcheck:
@@ -99,19 +99,19 @@ services:
     environment:
       SPRING_PROFILES_ACTIVE: docker
       MYSQL_HOST: apboa-mysql
-      MYSQL_PORT: "3306"
+      MYSQL_PORT: "23306"
       MYSQL_DATABASE: ${MYSQL_DATABASE}
       MYSQL_USER: ${MYSQL_USER}
       MYSQL_PASSWORD: ${MYSQL_PASSWORD}
       REDIS_HOST: apboa-redis
-      REDIS_PORT: "6379"
+      REDIS_PORT: "26379"
       REDIS_PASSWORD: ${REDIS_PASSWORD}
       REDIS_DATABASE: ${REDIS_DATABASE}
       JWT_SECRET: ${JWT_SECRET}
       CONSOLE_JAVA_HEAP_PERCENTAGE: ${CONSOLE_JAVA_HEAP_PERCENTAGE:-75.0}
       WEBSOCKET_ENABLED: ${WEBSOCKET_ENABLED:-true}
       WEBSOCKET_HOST: ${WEBSOCKET_HOST:-apboa-websocket}
-      WEBSOCKET_PORT: ${WEBSOCKET_PORT:-3064}
+      WEBSOCKET_PORT: ${WEBSOCKET_PORT:-23064}
       TZ: Asia/Shanghai
     volumes:
       - ${LOG_PATH:-./logs}/console:/app/logs
@@ -147,29 +147,29 @@ services:
     environment:
       SPRING_PROFILES_ACTIVE: docker
       MYSQL_HOST: apboa-mysql
-      MYSQL_PORT: "3306"
+      MYSQL_PORT: "23306"
       MYSQL_DATABASE: ${MYSQL_DATABASE}
       MYSQL_USER: ${MYSQL_USER}
       MYSQL_PASSWORD: ${MYSQL_PASSWORD}
       REDIS_HOST: apboa-redis
-      REDIS_PORT: "6379"
+      REDIS_PORT: "26379"
       REDIS_PASSWORD: ${REDIS_PASSWORD}
       REDIS_DATABASE: ${REDIS_DATABASE}
       JWT_SECRET: ${JWT_SECRET}
       VECTOR_STORE_TYPE: ${VECTOR_STORE_TYPE}
       PG_HOST: apboa-pgvector
-      PG_PORT: "5432"
+      PG_PORT: "25432"
       PG_DATABASE: ${PG_DATABASE}
       PG_USER: ${PG_USER}
       PG_PASSWORD: ${PG_PASSWORD}
       SHELL_PROXY_ENABLED: "true"
       PROXY_HOST: apboa-proxy
-      PROXY_PORT: "3062"
+      PROXY_PORT: "23062"
       CONSOLE_HOST: apboa-console
       RUNTIME_JAVA_HEAP_PERCENTAGE: ${RUNTIME_JAVA_HEAP_PERCENTAGE:-75.0}
       WEBSOCKET_ENABLED: ${WEBSOCKET_ENABLED:-true}
       WEBSOCKET_HOST: ${WEBSOCKET_HOST:-apboa-websocket}
-      WEBSOCKET_PORT: ${WEBSOCKET_PORT:-3064}
+      WEBSOCKET_PORT: ${WEBSOCKET_PORT:-23064}
       WORKSPACE_CAPACITY_MB: ${WORKSPACE_CAPACITY_MB:-30}
       APBOA_NODE_ID: ${APBOA_NODE_ID}
       APBOA_HOST_NAME: ${APBOA_HOST_NAME}
@@ -247,14 +247,14 @@ services:
     environment:
       SPRING_PROFILES_ACTIVE: docker
       REDIS_HOST: apboa-redis
-      REDIS_PORT: "6379"
+      REDIS_PORT: "26379"
       REDIS_PASSWORD: ${REDIS_PASSWORD}
       REDIS_DATABASE: ${REDIS_DATABASE}
       CONSOLE_HOST: ${CONSOLE_HOST:-apboa-console}
       WEBSOCKET_JAVA_HEAP_PERCENTAGE: ${WEBSOCKET_JAVA_HEAP_PERCENTAGE:-50.0}
       TZ: Asia/Shanghai
     ports:
-      - "${WEBSOCKET_PORT:-3064}:3064"
+      - "${WEBSOCKET_PORT:-23064}:23064"
     depends_on:
       apboa-redis:
         condition: service_healthy
@@ -276,9 +276,9 @@ services:
     # nginx.conf 使用 envsubst 替换 runtime 地址变量
     environment:
       RUNTIME_HOST: apboa-runtime
-      RUNTIME_PORT: "3061"
+      RUNTIME_PORT: "23061"
       WEBSOCKET_HOST: apboa-websocket
-      WEBSOCKET_PORT: "3064"
+      WEBSOCKET_PORT: "23064"
     entrypoint: >
       /bin/sh -c "
         envsubst '$$RUNTIME_HOST $$RUNTIME_PORT $$WEBSOCKET_HOST $$WEBSOCKET_PORT' < /etc/nginx/conf.d/default.conf > /etc/nginx/conf.d/default.conf.tmp &&
@@ -288,7 +288,7 @@ services:
     volumes:
       - ${LOG_PATH:-./logs}/frontend:/var/log/nginx
     ports:
-      - "${FRONTEND_PORT:-80}:80"
+      - "${FRONTEND_PORT:-23080}:80"
     depends_on:
       - apboa-console
       - apboa-runtime
