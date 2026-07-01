@@ -10,6 +10,7 @@ server:
 spring:
   main:
     web-application-type: none
+    keep-alive: true
   data:
     redis:
       host: ${REDIS_HOST:apboa-redis}
@@ -37,8 +38,8 @@ spring:
 
 logging:
   level:
-    root: WARN
-    com.hxh.apboa.file: INFO
+    root: INFO
+    com.hxh.apboa.file: DEBUG
 
 # 技能文件同步服务配置
 skill-sync:
