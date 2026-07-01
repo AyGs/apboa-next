@@ -39,6 +39,7 @@ import {
   removeRefreshToken
 } from "@/utils/auth";
 import setting from "@/config/setting.ts";
+import { redirectToLogin } from "@/utils/redirect";
 
 
 /** 事件处理器集合 */
@@ -159,7 +160,7 @@ export class AgentClient {
             try {
               const refreshToken = getRefreshToken()
               if (!refreshToken) {
-                window.location.href = "/#/login";
+                redirectToLogin();
                 window.location.reload();
                 return
               }
@@ -174,7 +175,7 @@ export class AgentClient {
               })
 
               if (!refreshResponse.ok) {
-                window.location.href = "/#/login";
+                redirectToLogin();
               }
 
               const data = await refreshResponse.json()
@@ -203,19 +204,19 @@ export class AgentClient {
                 await executeRequest()
                 return
               } else {
-                window.location.href = "/#/login";
+                redirectToLogin();
                 window.location.reload();
               }
             } catch (refreshError) {
               console.error('Token refresh failed:', refreshError)
               removeToken()
               removeRefreshToken()
-              window.location.href = "/#/login";
+              redirectToLogin();
               window.location.reload();
               return
             }
           } else {
-            window.location.href = "/#/login";
+            redirectToLogin();
             window.location.reload();
             return
           }

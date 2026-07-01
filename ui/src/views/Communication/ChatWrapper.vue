@@ -4,6 +4,7 @@ import { useRoute } from 'vue-router'
 import { useAccountStore } from '@/stores'
 import { chatKeyToken } from '@/api/auth.ts'
 import { getAgentIdByChatKey } from '@/api/agentChatKey.ts'
+import { redirectToLogin } from '@/utils/redirect'
 import Chat from '@/views/Chat/index.vue'
 
 export default defineComponent({
@@ -22,7 +23,7 @@ export default defineComponent({
         const response = await chatKeyToken(chatKey.value)
         const data = response.data.data
         if (!data) {
-          window.location.href = '/#/login';
+          redirectToLogin();
           return
         }
         accountStore.setAccessInfo(data)

@@ -8,6 +8,7 @@ import {
   removeToken,
   removeRefreshToken
 } from "./auth";
+import { redirectToLogin } from "./redirect";
 import setting from "@/config/setting";
 import NProgress from "nprogress";
 import "nprogress/nprogress.css";
@@ -88,7 +89,7 @@ instance.interceptors.response.use(
       return response;
     } else if(code === 401) {
       AMessage.warning('登录状态已失效，请重新登录').then(() => {})
-      window.location.href = '/#/login';
+      redirectToLogin();
       window.location.reload();
       return Promise.reject(msg);
     } else {
@@ -111,7 +112,7 @@ instance.interceptors.response.use(
       removeRefreshToken();
       requestsQueue = [];
       AMessage.warning('刷新令牌失败，请重新登录').then(() => {})
-      window.location.href = '/#/login';
+      redirectToLogin();
       window.location.reload();
       return Promise.reject('刷新令牌失败');
     }
@@ -122,7 +123,7 @@ instance.interceptors.response.use(
       removeRefreshToken();
       requestsQueue = [];
       AMessage.warning('登录状态已失效，请重新登录').then(() => {})
-      window.location.href = '/#/login';
+      redirectToLogin();
       window.location.reload();
       return Promise.reject('令牌重试失败');
     }
@@ -139,7 +140,7 @@ instance.interceptors.response.use(
         removeRefreshToken();
         requestsQueue = [];
         AMessage.warning('无刷新令牌，请重新登录').then(() => {})
-        window.location.href = '/#/login';
+        redirectToLogin();
         window.location.reload();
         isRefreshing = false;
         return Promise.reject('无刷新令牌');
@@ -180,7 +181,7 @@ instance.interceptors.response.use(
         isRefreshing = false;
 
         AMessage.warning('登录已过期，请重新登录').then(() => {})
-        window.location.href = '/#/login';
+        redirectToLogin();
         window.location.reload();
         return Promise.reject(err);
       }
